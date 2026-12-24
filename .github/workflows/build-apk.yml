@@ -21,6 +21,7 @@ jobs:
         run: |
           if [ ! -f gradlew ]; then
             TMP_GW=$(mktemp -d)
+            cp settings.gradle.kts "$TMP_GW/"
             gradle wrapper --gradle-version 8.7 --distribution-type bin --project-dir "$TMP_GW"
             cp -r "$TMP_GW/gradlew" "$TMP_GW/gradle" .
             rm -rf "$TMP_GW"
