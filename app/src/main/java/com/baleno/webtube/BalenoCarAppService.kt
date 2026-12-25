@@ -31,11 +31,12 @@ private class CarScreen(c: CarContext) : Screen(c), SurfaceCallback {
 
     init {
         c.getCarService(AppManager::class.java).setSurfaceCallback(this)
-        MirrorService.onState = { invalidate(); placeholder.refresh() }
+        AutoStop.cancel(); MirrorService.onState = { invalidate(); placeholder.refresh() }
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
                 MirrorService.onState = null
                 placeholder.attach(null, 0, 0, 0)
+                AutoStop.schedule(carContext)
                 MirrorService.surface = null
                 stopMirror()
             }
@@ -73,17 +74,16 @@ private class CarScreen(c: CarContext) : Screen(c), SurfaceCallback {
                 .setTitle("BalenoWebTube").build()
         }
         val bar = ActionStrip.Builder()
-            .addAction(action(android.R.drawable.ic_menu_revert) { global(AccessibilityService.GLOBAL_ACTION_BACK) })
-            .addAction(action(android.R.drawable.ic_menu_myplaces) { global(AccessibilityService.GLOBAL_ACTION_HOME) })
-            .addAction(action(android.R.drawable.ic_media_play) {
-                carContext.applicationContext.startActivity(
-                    Intent(carContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            })
-            .addAction(action(android.R.drawable.ic_menu_close_clear_cancel) { stopMirror() })
+            .addAction(Action.Builder().setTitle("Back").setOnClickListener { TouchService.instance?.goBack() }.build())
+            .addAction(Action.Builder().setTitle("Home").setOnClickListener { TouchService.instance?.goHome() }.build())
+            .addAction(Action.Builder().setTitle("Rotate").setOnClickListener { MirrorService.instance?.toggleLandscape() }.build())
+            .addAction(Action.Builder().setTitle("Dim").setOnClickListener { MirrorService.instance?.toggleDim() }.build())
             .build()
         val map = ActionStrip.Builder()
-            .addAction(Action.PAN)
-            .addAction(action(android.R.drawable.ic_menu_day) { MirrorService.instance?.toggleDim() })
+            .addAction(Action.Builder().setTitle("Back").setOnClickListener { TouchService.instance?.goBack() }.build())
+            .addAction(Action.Builder().setTitle("Home").setOnClickListener { TouchService.instance?.goHome() }.build())
+            .addAction(Action.Builder().setTitle("Rotate").setOnClickListener { MirrorService.instance?.toggleLandscape() }.build())
+            .addAction(Action.Builder().setTitle("Dim").setOnClickListener { MirrorService.instance?.toggleDim() }.build())
             .build()
         return NavigationTemplate.Builder().setActionStrip(bar).setMapActionStrip(map).build()
     }

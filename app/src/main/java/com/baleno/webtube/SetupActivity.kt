@@ -23,6 +23,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -30,6 +31,7 @@ import androidx.appcompat.widget.SwitchCompat
 
 private val BG = Color.rgb(15, 18, 22)
 private val CARD = Color.rgb(26, 31, 38)
+private val TILE = Color.rgb(34, 41, 51)
 private val BLUE = Color.rgb(45, 108, 223)
 private val GREEN = Color.rgb(46, 125, 50)
 private val RED = Color.rgb(198, 40, 40)
@@ -48,6 +50,7 @@ class SetupActivity : AppCompatActivity() {
     private lateinit var mirrorButton: Button
     private lateinit var help: LinearLayout
     private lateinit var dimSwitch: SwitchCompat
+    private lateinit var landscapeSwitch: SwitchCompat
 
     private val tick = object : Runnable {
         override fun run() { refresh(); handler.postDelayed(this, 1000) }
@@ -70,13 +73,13 @@ class SetupActivity : AppCompatActivity() {
         listOf(
             Step("n", "Notifications", "Shows a notice while mirroring runs.",
                 { getSystemService(NotificationManager::class.java).areNotificationsEnabled() }) { fixNotifications() },
-            Step("o", "Display over apps", "Needed for auto-start, keep-awake and dimming.",
+            Step("o", "Display over apps", "Needed for auto-start, landscape, keep-awake and dimming.",
                 { Settings.canDrawOverlays(this) }) {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
             },
             Step("a", "Accessibility (Car Touch)", RESTRICTED,
                 { TouchService.instance != null }) { openAccessibility() },
-            Step("l", "Location and GPS", "The parking check needs precise location with GPS on.",
+            Step("l", "Location and GPS", "Location permission for car services.",
                 { hasLocation() && gpsOn() }) { fixLocation() }
         )
     }
@@ -106,6 +109,18 @@ class SetupActivity : AppCompatActivity() {
     private fun fixLocation() {
         if (hasLocation()) startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
         else ask.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
+    private fun launchPkg(pkg: String, label: String, fallback: (() -> Unit)? = null) {
+        val intent = packageManager.getLaunchIntentForPackage(pkg)
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
+        } else if (fallback != null) {
+            fallback()
+        } else {
+            Toast.makeText(this, "$label not installed", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun start() {
@@ -145,9 +160,11 @@ class SetupActivity : AppCompatActivity() {
             MirrorService.moving -> badge("m", "Hidden until parked", AMBER)
             else -> badge("m", "Mirroring", GREEN)
         }
-        mirrorButton.text = if (running) "\u25A0 Stop" else "\u25B6 Mirror"
+        mirrorButton.text = if (running) "\u25A0 Stop Mirror" else "\u25B6 Start Mirror"
         help.visibility = if (TouchService.instance == null) View.VISIBLE else View.GONE
-        dimSwitch.isChecked = getSharedPreferences("ui", MODE_PRIVATE).getBoolean("dim", false)
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        dimSwitch.isChecked = prefs.getBoolean("dim", false)
+        landscapeSwitch.isChecked = prefs.getBoolean("landscape", true)
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
@@ -168,12 +185,13 @@ class SetupActivity : AppCompatActivity() {
         views.forEach { addView(it) }
     }
 
-    private fun button(value: String, action: () -> Unit) = Button(this).apply {
+    private fun button(value: String, fill: Int = BLUE, action: () -> Unit) = Button(this).apply {
         text = value
         isAllCaps = false
+        textSize = 15f
         setTextColor(Color.WHITE)
         stateListAnimator = null
-        background = RippleDrawable(ColorStateList.valueOf(Color.argb(80, 255, 255, 255)), shape(BLUE), null)
+        background = RippleDrawable(ColorStateList.valueOf(Color.argb(80, 255, 255, 255)), shape(fill), null)
         layoutParams = LinearLayout.LayoutParams(0, dp(56), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
         setOnClickListener { action() }
     }
@@ -188,13 +206,9 @@ class SetupActivity : AppCompatActivity() {
         setOnClickListener { tap() }
     }
 
-    private fun badge(key: String, value: String, fill: Int) {
-        badges[key]?.apply { text = value; background = shape(fill) }
-    }
-
     private fun toggle(title: String, key: String, fallback: Boolean) = SwitchCompat(this).apply {
         text = title
-        textSize = 16f
+        textSize = 15f
         setTextColor(Color.WHITE)
         minimumHeight = dp(48)
         val prefs = getSharedPreferences("ui", MODE_PRIVATE)
@@ -205,6 +219,15 @@ class SetupActivity : AppCompatActivity() {
         }
     }
 
+    private fun badge(key: String, value: String, fill: Int) {
+        badges[key]?.apply { text = value; background = shape(fill) }
+    }
+
+    private fun gridRow(a: Pair<String, () -> Unit>, b: Pair<String, () -> Unit>) = LinearLayout(this).apply {
+        addView(button(a.first, TILE, a.second))
+        addView(button(b.first, TILE, b.second))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         headless = intent.getBooleanExtra("auto", false) && hasLocation()
@@ -213,8 +236,9 @@ class SetupActivity : AppCompatActivity() {
             return
         }
         window.statusBarColor = BG
-        mirrorButton = button("", ::toggleMirroring)
+        mirrorButton = button("", BLUE, ::toggleMirroring)
         dimSwitch = toggle("Auto-dim while mirroring", "dim", false)
+        landscapeSwitch = toggle("Force Landscape while mirroring", "landscape", true)
         help = card(label(RESTRICTED, 13f, GREY), LinearLayout(this).apply {
             addView(button("Accessibility") { openAccessibility() })
             addView(button("App Info") { openAppInfo() })
@@ -223,17 +247,35 @@ class SetupActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(24), dp(20), dp(24))
             addView(label("BalenoWebTube", 28f))
-            addView(label("Car dashboard", 14f, GREY).apply { setPadding(0, 0, 0, dp(16)) })
-            addView(card(row("m", "Mirroring Status", ::toggleMirroring)))
-            addView(help)
-            addView(card(label("Setup", 13f, GREY), *steps.map { row(it.key, it.title, it.fix) }.toTypedArray()))
-            addView(card(toggle("Keep Phone Screen Awake", "awake", true), dimSwitch,
-                label("Both apply while mirroring and need Display over apps.", 12f, GREY)))
-            addView(LinearLayout(this@SetupActivity).apply {
-                addView(button("\u25B6 YouTube") { startActivity(Intent(this@SetupActivity, MainActivity::class.java)) })
+            addView(label("Baleno UK07HD8890 \u2022 Car Dashboard", 13f, GREY).apply { setPadding(0, 0, 0, dp(16)) })
+            addView(card(row("m", "Mirroring Status", ::toggleMirroring), LinearLayout(this@SetupActivity).apply {
                 addView(mirrorButton)
-                addView(button("\u21BB Check for Update") { UpdateManager.check(this@SetupActivity, true) })
-            })
+                addView(button("\u21BB Update", TILE) { UpdateManager.check(this@SetupActivity, true) })
+            }))
+            addView(help)
+            addView(card(
+                label("Quick Launch", 13f, GREY).apply { setPadding(0, 0, 0, dp(6)) },
+                gridRow(
+                    "\u25B6 YouTube" to { launchPkg("com.google.android.youtube", "YouTube") { startActivity(Intent(this@SetupActivity, MainActivity::class.java)) } },
+                    "\u25B6 JioHotstar" to { launchPkg("in.startv.hotstar", "JioHotstar") }
+                ),
+                gridRow(
+                    "\u266B Spotify" to { launchPkg("com.spotify.music", "Spotify") },
+                    "\uD83C\uDF10 Chrome" to { launchPkg("com.android.chrome", "Chrome") }
+                ),
+                gridRow(
+                    "\uD83D\uDDFA Maps" to { launchPkg("com.google.android.apps.maps", "Google Maps") },
+                    "\u2302 Phone Home" to { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                )
+            ))
+            addView(card(label("Setup", 13f, GREY), *steps.map { row(it.key, it.title, it.fix) }.toTypedArray()))
+            addView(card(
+                label("Car Preferences", 13f, GREY),
+                landscapeSwitch,
+                toggle("Keep Phone Screen Awake", "awake", true),
+                dimSwitch,
+                toggle("Auto-stop on car disconnect", "autostop", true)
+            ))
             addView(label("Version ${BuildConfig.VERSION_NAME}", 12f, GREY).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(12), 0, 0)

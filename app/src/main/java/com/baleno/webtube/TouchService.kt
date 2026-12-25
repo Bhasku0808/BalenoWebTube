@@ -154,6 +154,10 @@ class TouchService : AccessibilityService(), DisplayManager.DisplayListener {
         step()
     }
 
+    fun goBack() { performGlobalAction(GLOBAL_ACTION_BACK) }
+
+    fun goHome() { performGlobalAction(GLOBAL_ACTION_HOME) }
+
     fun swipe(carX: Float, carY: Float, ms: Long) {
         dx -= carX
         dy -= carY

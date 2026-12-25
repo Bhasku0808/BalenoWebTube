@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimalist Hatchback Silhouette -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M24,49 L27,41 C29,35 35,31 44,31 L63,31 C71,31 76,35 79,41 L84,47 C85,48 85,52 83,53 L25,53 C23,52 23,50 24,49 Z"/>
+    <path android:fillColor="#151920"
+        android:pathData="M34,40 L37,35 C38,34 40,33.5 44,33.5 L61,33.5 C66,33.5 69,35 72,40 Z"/>
+    <!-- Red Sport Accent & Headlights -->
+    <path android:fillColor="#E53935" android:pathData="M26,45 L34,45 L33,48 L25,48 Z"/>
+    <path android:fillColor="#E53935" android:pathData="M74,45 L82,45 L83,48 L75,48 Z"/>
+    <path android:fillColor="#111418" android:pathData="M36,46 L72,46 L70,50 L38,50 Z"/>
+
+    <!-- Indian Number Plate Badge -->
+    <path android:fillColor="#000000" android:pathData="M20,60 L88,60 L88,80 L20,80 Z"/>
+    <path android:fillColor="#F5F7FA" android:pathData="M21.5,61.5 L86.5,61.5 L86.5,78.5 L21.5,78.5 Z"/>
+    <path android:fillColor="#1565C0" android:pathData="M21.5,61.5 L25,61.5 L25,78.5 L21.5,78.5 Z"/>
+
+    <!-- UK07HD8890 Vector Strokes -->
+    <path android:strokeColor="#111111" android:strokeWidth="1.4" android:strokeLineCap="square" android:strokeLineJoin="miter"
+        android:pathData="
+        M27,65 L27,74 L31,74 L31,65
+        M33,65 L33,74 M37,65 L33.5,69.5 L37,74
+        M39,65 L43,65 L43,74 L39,74 Z
+        M45,65 L49,65 L46.5,74
+        M51,65 L51,74 M55,65 L55,74 M51,69.5 L55,69.5
+        M57,65 L57,74 L60,74 L61,72 L61,67 L60,65 Z
+        M63,65 L67,65 L67,74 L63,74 Z M63,69.5 L67,69.5
+        M69,65 L73,65 L73,74 L69,74 Z M69,69.5 L73,69.5
+        M75,74 L79,74 L79,65 L75,65 L75,69.5 L79,69.5
+        M81,65 L85,65 L85,74 L81,74 Z"/>
+</vector>

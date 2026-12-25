@@ -1,5 +1,7 @@
 package com.baleno.webtube
 
+import android.content.pm.ActivityInfo
+
 import android.app.*
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -112,7 +114,16 @@ class MirrorService : Service(), LocationListener {
         lp.screenBrightness = if (prefs.getBoolean("dim", false)) 0.01f else -1f
         val on = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
         lp.flags = if (prefs.getBoolean("awake", true)) lp.flags or on else lp.flags and on.inv()
+        lp.screenOrientation = if (prefs.getBoolean("landscape", true))
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         getSystemService(WindowManager::class.java).updateViewLayout(v, lp)
+    }
+
+    fun toggleLandscape() {
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        prefs.edit().putBoolean("landscape", !prefs.getBoolean("landscape", true)).apply()
+        applyScreenPrefs()
     }
 
     fun toggleDim() {
