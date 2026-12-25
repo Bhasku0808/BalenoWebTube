@@ -27,12 +27,15 @@ class BalenoCarAppService : CarAppService() {
 }
 
 private class CarScreen(c: CarContext) : Screen(c), SurfaceCallback {
+    private val placeholder = Placeholder(c)
+
     init {
         c.getCarService(AppManager::class.java).setSurfaceCallback(this)
-        MirrorService.onState = { invalidate() }
+        MirrorService.onState = { invalidate(); placeholder.refresh() }
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onDestroy(owner: LifecycleOwner) {
                 MirrorService.onState = null
+                placeholder.attach(null, 0, 0, 0)
                 MirrorService.surface = null
                 stopMirror()
             }
@@ -44,10 +47,12 @@ private class CarScreen(c: CarContext) : Screen(c), SurfaceCallback {
     override fun onSurfaceAvailable(surfaceContainer: SurfaceContainer) {
         Log.d("Baleno", "surface ${surfaceContainer.width}x${surfaceContainer.height}")
         MirrorService.attach(surfaceContainer.surface, surfaceContainer.width, surfaceContainer.height, surfaceContainer.dpi)
+        placeholder.attach(surfaceContainer.surface, surfaceContainer.width, surfaceContainer.height, surfaceContainer.dpi)
     }
     override fun onSurfaceDestroyed(surfaceContainer: SurfaceContainer) {
         MirrorService.surface = null
         MirrorService.instance?.update()
+        placeholder.attach(null, 0, 0, 0)
     }
     override fun onClick(x: Float, y: Float) { TouchService.instance?.tap(x, y) }
     override fun onScroll(distanceX: Float, distanceY: Float) { TouchService.instance?.scroll(distanceX, distanceY) }

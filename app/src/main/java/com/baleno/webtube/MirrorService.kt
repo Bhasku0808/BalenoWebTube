@@ -74,6 +74,7 @@ class MirrorService : Service(), LocationListener {
             params = lp
             overlay = View(this).also { getSystemService(WindowManager::class.java).addView(it, lp) }
         }
+        applyScreenPrefs()
         Log.d("Baleno", "mirroring started")
         onState?.invoke()
         return START_NOT_STICKY
@@ -104,9 +105,20 @@ class MirrorService : Service(), LocationListener {
         if (location.speed > 2.5f) mark(true) else if (location.speed < 1.5f) mark(false)
     }
 
+    fun applyScreenPrefs() {
+        val v = overlay ?: return
+        val lp = params ?: return
+        val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+        lp.screenBrightness = if (prefs.getBoolean("dim", false)) 0.01f else -1f
+        val on = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        lp.flags = if (prefs.getBoolean("awake", true)) lp.flags or on else lp.flags and on.inv()
+        getSystemService(WindowManager::class.java).updateViewLayout(v, lp)
+    }
+
     fun toggleDim() {
         val v = overlay ?: return
         val lp = params ?: return
+        getSharedPreferences("ui", MODE_PRIVATE).edit().putBoolean("dim", lp.screenBrightness != 0.01f).apply()
         lp.screenBrightness = if (lp.screenBrightness == 0.01f) -1f else 0.01f
         getSystemService(WindowManager::class.java).updateViewLayout(v, lp)
     }
