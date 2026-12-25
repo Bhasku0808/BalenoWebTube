@@ -82,7 +82,8 @@ class MirrorService : Service(), LocationListener {
     fun update() {
         val s = if (moving) null else surface
         if (s != null) {
-            vd?.resize(width, height, dpi)
+            val f = minOf(1f, 1280f / width, 720f / height)
+            vd?.resize((width * f).toInt(), (height * f).toInt(), (dpi * f).toInt())
             if (Build.VERSION.SDK_INT >= 30) runCatching { s.setFrameRate(30f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) }
         }
         vd?.surface = s

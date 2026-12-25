@@ -5,6 +5,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -22,6 +25,13 @@ jobs:
           yes | "$SDKM" --licenses > /dev/null
           "$SDKM" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE_B64" || { echo "::error::Secret DEBUG_KEYSTORE_B64 is missing"; exit 1; }
+          echo "$KEYSTORE_B64" | base64 -d > debug.keystore
+
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.7'
@@ -35,3 +45,9 @@ jobs:
           name: BalenoWebTube-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          files: app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true

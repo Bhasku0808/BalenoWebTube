@@ -57,6 +57,8 @@ class SetupActivity : AppCompatActivity() {
         button("Start mirroring") { start() }
         button("Stop mirroring") { stopService(Intent(this, MirrorService::class.java)) }
         button("YouTube") { startActivity(Intent(this, MainActivity::class.java)) }
+        button("Check for Update") { UpdateManager.check(this, true) }
         setContentView(box)
+        if (savedInstanceState == null) UpdateManager.check(this, false)
     }
 }
