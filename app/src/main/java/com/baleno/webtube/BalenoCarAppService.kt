@@ -1,7 +1,6 @@
 package com.baleno.webtube
 
 import androidx.car.app.model.CarIcon
-import androidx.core.graphics.drawable.IconCompat
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
@@ -81,20 +80,12 @@ private class CarScreen(c: CarContext) : Screen(c), SurfaceCallback {
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_home)).build()).setOnClickListener { TouchService.instance?.goHome() }.build())
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_rotate)).build()).setOnClickListener { MirrorService.instance?.toggleLandscape() }.build())
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_dim)).build()).setOnClickListener { MirrorService.instance?.toggleDim() }.build())
-            .build())
-            .addAction(Action.Builder().setTitle("Home").setOnClickListener { TouchService.instance?.goHome() }.build())
-            .addAction(Action.Builder().setTitle("Rotate").setOnClickListener { MirrorService.instance?.toggleLandscape() }.build())
-            .addAction(Action.Builder().setTitle("Dim").setOnClickListener { MirrorService.instance?.toggleDim() }.build())
             .build()
         val map = ActionStrip.Builder()
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_back)).build()).setOnClickListener { TouchService.instance?.goBack() }.build())
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_home)).build()).setOnClickListener { TouchService.instance?.goHome() }.build())
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_rotate)).build()).setOnClickListener { MirrorService.instance?.toggleLandscape() }.build())
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_dim)).build()).setOnClickListener { MirrorService.instance?.toggleDim() }.build())
-            .build())
-            .addAction(Action.Builder().setTitle("Home").setOnClickListener { TouchService.instance?.goHome() }.build())
-            .addAction(Action.Builder().setTitle("Rotate").setOnClickListener { MirrorService.instance?.toggleLandscape() }.build())
-            .addAction(Action.Builder().setTitle("Dim").setOnClickListener { MirrorService.instance?.toggleDim() }.build())
             .build()
         return NavigationTemplate.Builder().setActionStrip(bar).setMapActionStrip(map).build()
     }
