@@ -21,7 +21,7 @@ class MirrorService : Service(), LocationListener {
         var width = 1280
         var height = 720
         var dpi = 160
-        var moving = true
+        var moving = false
         var onState: (() -> Unit)? = null
         fun attach(s: Surface?, w: Int, h: Int, d: Int) {
             surface = s; width = w; height = h; dpi = d
@@ -89,7 +89,7 @@ class MirrorService : Service(), LocationListener {
         vd?.surface = s
     }
 
-    private fun mark(value: Boolean) {
+    private fun mark(value: Boolean) { return;
         if (value == moving) return
         moving = value
         Log.d("Baleno", "moving=$value")
