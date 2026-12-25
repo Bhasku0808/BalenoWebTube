@@ -60,7 +60,7 @@ class MirrorService : Service(), LocationListener {
         vd = p.createVirtualDisplay("baleno", width, height, dpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, null, null, null)
         instance = this
-        moving = true
+        moving = false
 
         try {
             getSystemService(LocationManager::class.java).requestLocationUpdates(
@@ -118,7 +118,7 @@ class MirrorService : Service(), LocationListener {
         vd?.release()
         projection?.stop()
         instance = null
-        moving = true
+        moving = false
         onState?.invoke()
         super.onDestroy()
     }
