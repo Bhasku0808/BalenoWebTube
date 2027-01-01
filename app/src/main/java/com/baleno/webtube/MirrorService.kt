@@ -17,6 +17,7 @@ import android.view.Surface
 class MirrorService : Service(), LocationListener {
     companion object {
         private var instance: MirrorService? = null
+        val running get() = instance != null
         private var surface: Surface? = null
         private var width = 1280
         private var height = 720

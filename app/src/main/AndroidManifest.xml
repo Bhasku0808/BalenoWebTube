@@ -26,7 +26,8 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode" />
         <service android:name=".MirrorService" android:exported="false"
             android:foregroundServiceType="mediaProjection|location" />
-        <service android:name=".CarCastService" android:exported="true">
+        <service android:name=".CarCastService" android:exported="true"
+            android:label="CarCast" android:icon="@mipmap/ic_launcher">
             <intent-filter>
                 <action android:name="androidx.car.app.CarAppService" />
                 <category android:name="androidx.car.app.category.NAVIGATION" />
