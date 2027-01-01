@@ -256,7 +256,7 @@ class SetupActivity : AppCompatActivity() {
             addView(card(
                 label("Quick Launch", 13f, GREY).apply { setPadding(0, 0, 0, dp(6)) },
                 gridRow(
-                    "\u25B6 YouTube" to { launchPkg("com.google.android.youtube", "YouTube") { startActivity(Intent(this@SetupActivity, MainActivity::class.java)) } },
+                    "\u25B6 YouTube (Ad-Free)" to { startActivity(Intent(this@SetupActivity, MainActivity::class.java)) },
                     "\u25B6 JioHotstar" to { launchPkg("in.startv.hotstar", "JioHotstar") }
                 ),
                 gridRow(

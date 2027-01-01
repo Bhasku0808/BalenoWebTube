@@ -144,7 +144,7 @@ class TouchService : AccessibilityService(), DisplayManager.DisplayListener {
         val py = (y - (MirrorService.height - m.heightPixels * s) / 2) / s
         if (px < 0 || py < 0 || px >= m.widthPixels - 1 || py >= m.heightPixels) return
         val path = Path().apply { moveTo(px, py); lineTo(px + 1, py) }
-        send(GestureDescription.StrokeDescription(path, 0, 16))
+        send(GestureDescription.StrokeDescription(path, 0, 35))
     }
 
     fun scroll(x: Float, y: Float) {

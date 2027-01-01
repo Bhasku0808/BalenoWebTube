@@ -13,14 +13,27 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import java.io.ByteArrayInputStream
 
-private val AD_HOSTS = listOf("doubleclick.net", "googlesyndication.com", "adservice.google.com",
-    "pagead2.googlesyndication.com", "imasdk.googleapis.com")
+private val AD_HOSTS = listOf(
+    "doubleclick.net", "googlesyndication.com", "adservice.google.com",
+    "googleadservices.com", "pagead2.googlesyndication.com",
+    "imasdk.googleapis.com", "s0.2mdn.net"
+)
+private val AD_PATHS = listOf("/pagead/", "/api/stats/ads", "/ptracking", "youtube.com/get_midroll_")
 
 private const val CLEAN = """(()=>{if(window.bw)return;window.bw=1;
+try{Object.defineProperty(document,'hidden',{get:()=>false});
+Object.defineProperty(document,'visibilityState',{get:()=>'visible'});}catch(e){}
 const s=document.createElement('style');
-s.textContent='ytd-ad-slot-renderer,ad-slot-renderer,ytm-promoted-sparkles-web-renderer,ytm-companion-ad-renderer,ytm-mealbar-promo-renderer,ytm-app-promo{display:none!important}';
+s.textContent='ytd-ad-slot-renderer,ytm-ad-slot-renderer,ad-slot-renderer,ytm-promoted-sparkles-web-renderer,ytm-promoted-video-renderer,ytm-companion-ad-renderer,ytm-mealbar-promo-renderer,ytm-app-promo,.ytp-ad-overlay-container,.ytp-ad-message-container{display:none!important}';
 document.head.appendChild(s);
-setInterval(()=>document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button')?.click(),500)})()"""
+setInterval(()=>{
+  const skip=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.ytp-ad-skip-button-slot');
+  if(skip)skip.click();
+  const ad=document.querySelector('.ad-showing,.ad-interrupting');
+  const v=document.querySelector('video');
+  if(ad&&v){v.muted=true;if(isFinite(v.duration)&&v.duration>0)v.currentTime=v.duration;else v.playbackRate=16;}
+  else if(v&&v.playbackRate>2){v.playbackRate=1;}
+},400);})()"""
 
 private const val TOGGLE = "(v=>v&&(v.paused?v.play():v.pause()))(document.querySelector('video'))"
 
@@ -49,10 +62,13 @@ class MainActivity : AppCompatActivity() {
         web.settings.domStorageEnabled = true
         web.settings.mediaPlaybackRequiresUserGesture = false
         web.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        web.settings.textZoom = 140
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val url = request.url.toString()
                 val host = request.url.host ?: return null
-                if (AD_HOSTS.none { host == it || host.endsWith(".$it") }) return null
+                val blocked = AD_HOSTS.any { host == it || host.endsWith(".$it") } || AD_PATHS.any { url.contains(it) }
+                if (!blocked) return null
                 return WebResourceResponse("text/plain", "utf-8", ByteArrayInputStream(ByteArray(0)))
             }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean =
@@ -75,8 +91,8 @@ class MainActivity : AppCompatActivity() {
         session.setCallback(object : MediaSession.Callback() {
             override fun onPlay() { js(TOGGLE) }
             override fun onPause() { js(TOGGLE) }
-            override fun onSkipToNext() { js("document.querySelector('video').currentTime+=10") }
-            override fun onSkipToPrevious() { js("document.querySelector('video').currentTime-=10") }
+            override fun onSkipToNext() { js("(v=>v&&(v.currentTime+=10))(document.querySelector('video'))") }
+            override fun onSkipToPrevious() { js("(v=>v&&(v.currentTime-=10))(document.querySelector('video'))") }
         })
         session.setPlaybackState(PlaybackState.Builder()
             .setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or
