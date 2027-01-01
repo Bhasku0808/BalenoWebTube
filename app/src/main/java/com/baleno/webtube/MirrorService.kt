@@ -1,4 +1,4 @@
-package com.baleno.webtube
+﻿package com.baleno.webtube
 
 import android.content.pm.ActivityInfo
 
@@ -53,7 +53,7 @@ class MirrorService : Service(), LocationListener {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel("m", "Mirroring", NotificationManager.IMPORTANCE_LOW))
         val note = Notification.Builder(this, "m").setSmallIcon(android.R.drawable.ic_media_play)
-            .setContentTitle("BalenoWebTube mirroring").build()
+            .setContentTitle("CarCast mirroring").build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, note,
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK or
@@ -155,3 +155,4 @@ class MirrorService : Service(), LocationListener {
         super.onDestroy()
     }
 }
+

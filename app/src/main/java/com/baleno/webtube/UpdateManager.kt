@@ -1,4 +1,4 @@
-package com.baleno.webtube
+﻿package com.baleno.webtube
 
 import android.content.Intent
 import android.widget.Toast
@@ -12,7 +12,7 @@ import java.net.URL
 import kotlin.concurrent.thread
 
 object UpdateManager {
-    private const val LATEST = "https://api.github.com/repos/Bhasku0808/BalenoWebTube/releases/latest"
+    private const val LATEST = "https://api.github.com/repos/Bhasku0808/CarCast/releases/latest"
 
     fun check(activity: AppCompatActivity, manual: Boolean) {
         thread {
@@ -70,3 +70,4 @@ object UpdateManager {
         activity.runOnUiThread { Toast.makeText(activity, text, Toast.LENGTH_SHORT).show() }
     }
 }
+

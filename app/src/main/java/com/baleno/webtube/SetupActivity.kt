@@ -1,4 +1,4 @@
-package com.baleno.webtube
+﻿package com.baleno.webtube
 
 import android.Manifest
 import android.app.NotificationManager
@@ -37,7 +37,7 @@ private val GREEN = Color.rgb(46, 125, 50)
 private val RED = Color.rgb(198, 40, 40)
 private val AMBER = Color.rgb(178, 106, 0)
 private val GREY = Color.rgb(154, 164, 178)
-private const val RESTRICTED = "Turn on BalenoWebTube in Accessibility. After an update, switch it off and on if this stays red. Greyed out? App Info > \u22EE (3 dots) > Allow restricted settings."
+private const val RESTRICTED = "Turn on CarCast in Accessibility. After an update, switch it off and on if this stays red. Greyed out? App Info > \u22EE (3 dots) > Allow restricted settings."
 
 class SetupActivity : AppCompatActivity() {
     private class Step(val key: String, val title: String, val why: String, val done: () -> Boolean, val fix: () -> Unit)
@@ -230,6 +230,7 @@ class SetupActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LicenseManager.checkOrPrompt(this)
         headless = intent.getBooleanExtra("auto", false) && hasLocation()
         if (headless) {
             if (savedInstanceState == null) start()
@@ -246,8 +247,8 @@ class SetupActivity : AppCompatActivity() {
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(24), dp(20), dp(24))
-            addView(label("BalenoWebTube", 28f))
-            addView(label("Baleno UK07HD8890 \u2022 Car Dashboard", 13f, GREY).apply { setPadding(0, 0, 0, dp(16)) })
+            addView(label("CarCast", 28f))
+            addView(label("Universal Android Auto \u2022 Car Dashboard", 13f, GREY).apply { setPadding(0, 0, 0, dp(16)) })
             addView(card(row("m", "Mirroring Status", ::toggleMirroring), LinearLayout(this@SetupActivity).apply {
                 addView(mirrorButton)
                 addView(button("\u21BB Update", TILE) { UpdateManager.check(this@SetupActivity, true) })
@@ -303,3 +304,5 @@ class SetupActivity : AppCompatActivity() {
         super.onDestroy()
     }
 }
+
+

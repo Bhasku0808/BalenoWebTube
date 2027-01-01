@@ -1,4 +1,4 @@
-package com.baleno.webtube
+﻿package com.baleno.webtube
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
@@ -166,3 +166,4 @@ class TouchService : AccessibilityService(), DisplayManager.DisplayListener {
         step()
     }
 }
+

@@ -1,4 +1,4 @@
-package com.baleno.webtube
+﻿package com.baleno.webtube
 
 import androidx.car.app.model.CarIcon
 
@@ -73,7 +73,7 @@ private class CarScreen(c: CarContext) : Screen(c), SurfaceCallback {
     override fun onGetTemplate(): Template {
         if (MirrorService.instance != null && MirrorService.moving) {
             return MessageTemplate.Builder("Video is hidden until the car is parked (waiting for GPS).")
-                .setTitle("BalenoWebTube").build()
+                .setTitle("CarCast").build()
         }
         val bar = ActionStrip.Builder()
             .addAction(Action.Builder().setIcon(CarIcon.Builder(IconCompat.createWithResource(carContext, R.drawable.ic_car_back)).build()).setOnClickListener { TouchService.instance?.goBack() }.build())
@@ -84,3 +84,4 @@ private class CarScreen(c: CarContext) : Screen(c), SurfaceCallback {
         return NavigationTemplate.Builder().setActionStrip(bar).build()
     }
 }
+

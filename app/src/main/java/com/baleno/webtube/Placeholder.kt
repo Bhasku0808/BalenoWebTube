@@ -1,4 +1,4 @@
-package com.baleno.webtube
+﻿package com.baleno.webtube
 
 import android.app.Presentation
 import android.content.Context
@@ -47,7 +47,7 @@ class Placeholder(private val context: Context) {
             virtualDisplay = vd
             presentation = Presentation(context, vd.display).also {
                 it.setContentView(TextView(it.context).apply {
-                    text = "BalenoWebTube\nTap Start Mirroring on Phone"
+                    text = "CarCast\nTap Start Mirroring on Phone"
                     textSize = 22f
                     gravity = Gravity.CENTER
                     setTextColor(Color.WHITE)
@@ -68,3 +68,4 @@ class Placeholder(private val context: Context) {
         virtualDisplay = null
     }
 }
+

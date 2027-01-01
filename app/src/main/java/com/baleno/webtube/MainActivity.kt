@@ -1,4 +1,4 @@
-package com.baleno.webtube
+﻿package com.baleno.webtube
 
 import android.content.pm.ActivityInfo
 import android.graphics.Color
@@ -16,7 +16,7 @@ import java.io.ByteArrayInputStream
 private val AD_HOSTS = listOf(
     "doubleclick.net", "googlesyndication.com", "adservice.google.com",
     "googleadservices.com", "pagead2.googlesyndication.com",
-    "imasdk.googleapis.com", "s0.2mdn.net"
+    "imasdk.googleapis.com", "s0.2mdn.net", "ad.doubleclick.net"
 )
 private val AD_PATHS = listOf("/pagead/", "/api/stats/ads", "/ptracking", "youtube.com/get_midroll_")
 
@@ -24,16 +24,25 @@ private const val CLEAN = """(()=>{if(window.bw)return;window.bw=1;
 try{Object.defineProperty(document,'hidden',{get:()=>false});
 Object.defineProperty(document,'visibilityState',{get:()=>'visible'});}catch(e){}
 const s=document.createElement('style');
-s.textContent='ytd-ad-slot-renderer,ytm-ad-slot-renderer,ad-slot-renderer,ytm-promoted-sparkles-web-renderer,ytm-promoted-video-renderer,ytm-companion-ad-renderer,ytm-mealbar-promo-renderer,ytm-app-promo,.ytp-ad-overlay-container,.ytp-ad-message-container{display:none!important}';
+s.textContent='ytd-ad-slot-renderer,ytm-ad-slot-renderer,ad-slot-renderer,ytm-promoted-sparkles-web-renderer,ytm-promoted-video-renderer,ytm-companion-ad-renderer,ytm-mealbar-promo-renderer,ytm-app-promo,.ytp-ad-overlay-container,.ytp-ad-message-container,.ad-showing .html5-video-player{display:none!important}';
 document.head.appendChild(s);
+let inAd=false;
 setInterval(()=>{
-  const skip=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.ytp-ad-skip-button-slot');
+  const skip=document.querySelector('.ytp-ad-skip-button,.ytp-ad-skip-button-modern,.ytp-skip-ad-button,.ytp-ad-skip-button-slot,button.ytp-skip-ad-button');
   if(skip)skip.click();
   const ad=document.querySelector('.ad-showing,.ad-interrupting');
   const v=document.querySelector('video');
-  if(ad&&v){v.muted=true;if(isFinite(v.duration)&&v.duration>0)v.currentTime=v.duration;else v.playbackRate=16;}
-  else if(v&&v.playbackRate>2){v.playbackRate=1;}
-},400);})()"""
+  if(ad&&v){
+    inAd=true;
+    v.muted=true;
+    if(isFinite(v.duration)&&v.duration>0)v.currentTime=v.duration;
+    else v.playbackRate=16;
+  } else if(v&&inAd){
+    inAd=false;
+    v.muted=false;
+    v.playbackRate=1;
+  }
+},300);})()"""
 
 private const val TOGGLE = "(v=>v&&(v.paused?v.play():v.pause()))(document.querySelector('video'))"
 
@@ -56,13 +65,26 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        LicenseManager.checkOrPrompt(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+
         web = WebView(this)
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.mediaPlaybackRequiresUserGesture = false
-        web.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-        web.settings.textZoom = 140
+        web.setBackgroundColor(Color.BLACK)
+        val cm = CookieManager.getInstance()
+        cm.setAcceptCookie(true)
+        cm.setAcceptThirdPartyCookies(web, true)
+
+        web.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            useWideViewPort = true
+            loadWithOverviewMode = true
+            setSupportZoom(false)
+            userAgentString = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36"
+        }
+
         web.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val url = request.url.toString()
@@ -75,6 +97,7 @@ class MainActivity : AppCompatActivity() {
                 request.url.scheme !in listOf("http", "https") || request.url.host == "play.google.com"
             override fun onPageFinished(view: WebView, url: String) { js(CLEAN) }
         }
+
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
                 full = view
@@ -87,7 +110,7 @@ class MainActivity : AppCompatActivity() {
         }
         setContentView(web)
 
-        session = MediaSession(this, "baleno")
+        session = MediaSession(this, "carcast")
         session.setCallback(object : MediaSession.Callback() {
             override fun onPlay() { js(TOGGLE) }
             override fun onPause() { js(TOGGLE) }
