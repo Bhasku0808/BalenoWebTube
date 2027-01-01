@@ -1,4 +1,4 @@
-﻿package com.baleno.webtube;
+package com.baleno.webtube;
 
 import android.app.Activity;
 import android.app.AlertDialog;
