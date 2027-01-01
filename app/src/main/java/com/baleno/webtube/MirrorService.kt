@@ -38,6 +38,12 @@ class MirrorService : Service(), LocationListener {
     private val handler = Handler(Looper.getMainLooper())
     private val stale = Runnable { mark(true) }
 
+    private val reattach = Runnable {
+        val target = if (moving) null else surface?.takeIf { it.isValid }
+        vd?.surface = target
+        Log.d("Baleno", "attach surface=$target moving=$moving vd=${vd != null} ${width}x$height")
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -89,7 +95,9 @@ class MirrorService : Service(), LocationListener {
             vd?.resize((width * f).toInt(), (height * f).toInt(), (dpi * f).toInt())
             if (Build.VERSION.SDK_INT >= 30) runCatching { s.setFrameRate(30f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT) }
         }
-        vd?.surface = s
+        handler.removeCallbacks(reattach)
+        vd?.surface = null
+        if (s != null) handler.postDelayed(reattach, 400)
     }
 
     private fun mark(value: Boolean) { return;
@@ -138,6 +146,7 @@ class MirrorService : Service(), LocationListener {
         handler.removeCallbacks(stale)
         getSystemService(LocationManager::class.java).removeUpdates(this)
         overlay?.let { getSystemService(WindowManager::class.java).removeView(it) }
+        handler.removeCallbacks(reattach)
         vd?.release()
         projection?.stop()
         instance = null
